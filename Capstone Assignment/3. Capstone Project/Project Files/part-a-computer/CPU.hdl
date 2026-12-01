@@ -1,0 +1,58 @@
+// Hack Central Processing Unit (CPU)
+// Executes 16-bit Hack machine instructions (A-instructions and C-instructions)
+// using ALU, ARegister, DRegister, and Program Counter (PC).
+
+CHIP CPU {
+
+    IN  inM[16],         // M value input (contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // 1 -> restart program (PC=0), 0 -> continue
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M?
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // Address of next instruction
+
+    PARTS:
+    // Instruction type: opcode = instruction[15] (0 = A-inst, 1 = C-inst)
+    Not(in=instruction[15], out=isAInst);
+
+    // A-register input: instruction for A-inst, ALU output for C-inst
+    Mux16(a=instruction, b=aluOut, sel=instruction[15], out=aMuxOut);
+
+    // Load A-register on A-instruction OR when C-instruction dest bit d1 (instruction[5]) is 1
+    Or(a=isAInst, b=instruction[5], out=loadA);
+    ARegister(in=aMuxOut, load=loadA, out=aOut, out[0..14]=addressM);
+
+    // Load D-register when C-instruction and dest bit d2 (instruction[4]) is 1
+    And(a=instruction[15], b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dOut);
+
+    // ALU Y-operand selection: a-bit (instruction[12]) selects A (0) or inM (1)
+    Mux16(a=aOut, b=inM, sel=instruction[12], out=aluY);
+
+    // Execute ALU computation controlled by c1..c6 (instruction[11..6])
+    ALU(x=dOut, y=aluY,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM, zr=zr, ng=ng);
+
+    // Assert writeM only for C-instruction with dest bit d3 (instruction[3]) = 1
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    // Evaluate branch condition flags from j1 (instruction[2]), j2 (instruction[1]), j3 (instruction[0])
+    Or(a=zr, b=ng, out=zrOrNg);
+    Not(in=zrOrNg, out=pos);
+
+    And(a=instruction[2], b=ng, out=jumpLt);
+    And(a=instruction[1], b=zr, out=jumpEq);
+    And(a=instruction[0], b=pos, out=jumpGt);
+
+    Or(a=jumpLt, b=jumpEq, out=jumpLe);
+    Or(a=jumpLe, b=jumpGt, out=jumpCond);
+    And(a=instruction[15], b=jumpCond, out=pcLoad);
+
+    // Program Counter: reset takes priority over jump (load), otherwise increment
+    PC(in=aOut, load=pcLoad, inc=true, reset=reset, out[0..14]=pc);
+}

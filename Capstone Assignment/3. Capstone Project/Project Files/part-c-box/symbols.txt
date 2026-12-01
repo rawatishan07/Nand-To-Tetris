@@ -1,0 +1,12 @@
+# Hack Assembler Symbol Table
+
+## Labels (ROM Addresses)
+POLL                     DEC=0      HEX=0x0000
+SET_WHITE                DEC=8      HEX=0x0008
+DRAW_INIT                DEC=10     HEX=0x000A
+ROW_LOOP                 DEC=18     HEX=0x0012
+
+## Variables (RAM Addresses)
+color                    DEC=16     HEX=0x0010
+addr                     DEC=17     HEX=0x0011
+rows                     DEC=18     HEX=0x0012

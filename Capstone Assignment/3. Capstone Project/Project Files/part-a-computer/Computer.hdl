@@ -1,0 +1,13 @@
+// Hack Top-Level Computer Architecture
+// Integrates ROM32K (instruction memory), CPU, and Memory (RAM16K + Screen + Keyboard).
+
+CHIP Computer {
+
+    IN reset;
+
+    PARTS:
+    ROM32K(address=pc, out=instruction);
+    CPU(inM=memOut, instruction=instruction, reset=reset,
+        outM=outM, writeM=writeM, addressM=addressM, pc=pc);
+    Memory(in=outM, load=writeM, address=addressM, out=memOut);
+}

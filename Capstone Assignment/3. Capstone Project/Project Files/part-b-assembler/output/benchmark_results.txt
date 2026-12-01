@@ -1,0 +1,13 @@
+Two-Pass Hack Assembler Verification Summary
+=============================================
+Unit Tests: python -m unittest discover -s tests -v
+Result: Ran 12 tests in 2.149s - OK
+
+Official Assembler.bat Bit-for-Bit Comparison:
+- Add.asm  : 6 instructions     -> 100% bit-for-bit match (exact_bit_match=True)
+- Max.asm  : 16 instructions    -> 100% bit-for-bit match (exact_bit_match=True)
+- Rect.asm : 25 instructions    -> 100% bit-for-bit match (exact_bit_match=True)
+- Pong.asm : 27483 instructions -> 100% bit-for-bit match (exact_bit_match=True)
+
+Personalized Feature (K = 53, K mod 3 = 2):
+- Duplicate label definition warning verified via unit tests and CLI stderr check.
